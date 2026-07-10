@@ -17,6 +17,8 @@ uvx mcq-to-anki examples/sample-questions.json --deck "My Bank::{stem}"
 
 Or from a checkout: `uv run mcq-to-anki <questions.json>`.
 
+**Preview the card style:** open [`demo/index.html`](demo/index.html) in a browser (front in light *Latte*, back in dark *Mocha*, with a light/dark toggle). It inlines the real `templates/styling.css`, so it always matches an actual card. Regenerate after editing the CSS with `uv run examples/build-demo.py`.
+
 Each input JSON file is an array of question rows and becomes one deck:
 
 ```jsonc

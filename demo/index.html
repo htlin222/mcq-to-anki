@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mcq-to-anki card preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; gap: 12px; align-items: center;
+      padding: 10px 16px;
+      background: #181825; color: #cdd6f4;
+      font-size: 13px;
+    }
+    .toolbar strong { font-weight: 700; }
+    .toolbar .spacer { flex: 1; }
+    .toolbar button {
+      padding: 5px 12px; border: 1px solid #45475a; border-radius: 6px;
+      background: #313244; color: #cdd6f4; font: inherit; cursor: pointer;
+    }
+    .toolbar button.active { background: #89b4fa; color: #1e1e2e; border-color: #89b4fa; }
+    .demo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+    .demo-view { min-width: 0; min-height: calc(100vh - 41px); }
+    .demo-label {
+      padding: 6px 16px; font-size: 12px; letter-spacing: .04em;
+      text-transform: uppercase; opacity: .6;
+      border-bottom: 1px solid var(--ctp-surface0);
+    }
+    @media (max-width: 920px) { .demo { display: block; } }
+
+/* ===== the real card CSS, inlined verbatim from templates/styling.css ===== */
+.card {
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
+  --ctp-peach: #fe640b;
+  --ctp-yellow: #df8e1d;
+  --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+  --ctp-text: #4c4f69;
+  --ctp-subtext1: #5c5f77;
+  --ctp-subtext0: #6c6f85;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface0: #ccd0da;
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+
+  margin: 0;
+  padding: 0;
+  color: var(--ctp-text);
+  background: var(--ctp-base);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Noto Sans CJK TC", sans-serif;
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.card.nightMode {
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
+  --ctp-peach: #fab387;
+  --ctp-yellow: #f9e2af;
+  --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-text: #cdd6f4;
+  --ctp-subtext1: #bac2de;
+  --ctp-subtext0: #a6adc8;
+  --ctp-surface1: #45475a;
+  --ctp-surface0: #313244;
+  --ctp-base: #1e1e2e;
+  --ctp-mantle: #181825;
+  --ctp-crust: #11111b;
+}
+
+.anki-note {
+  box-sizing: border-box;
+  min-height: 100vh;
+  width: min(860px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 5vh, 48px) clamp(18px, 4vw, 32px);
+}
+
+.field {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.field-front {
+  color: var(--ctp-text);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.field-front--review {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  color: var(--ctp-subtext1);
+  font-size: 18px;
+  font-weight: 550;
+  border-bottom: 1px solid var(--ctp-surface0);
+}
+
+.field-back {
+  color: var(--ctp-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.qid {
+  margin: 0 0 1rem;
+  color: var(--ctp-subtext0);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.stem {
+  margin: 0 0 1.05em;
+  color: var(--ctp-text);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: pre-wrap;
+}
+
+.options {
+  margin: 0;
+  padding: 0;
+  color: var(--ctp-text);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.3;
+  list-style: none;
+}
+
+.options li {
+  position: relative;
+  margin: 0;
+  padding: 0.78em 0 0.78em 2.35em;
+  border-top: 1px solid var(--ctp-surface0);
+}
+
+.options li:last-child {
+  border-bottom: 1px solid var(--ctp-surface0);
+}
+
+.optkey {
+  position: absolute;
+  top: 0.78em;
+  left: 0;
+  color: var(--ctp-blue);
+  font-weight: 750;
+}
+
+.field-front--review .qid {
+  margin-bottom: 0.65rem;
+}
+
+.field-front--review .stem {
+  margin-bottom: 0.8em;
+  color: var(--ctp-subtext1);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.field-front--review .options {
+  color: var(--ctp-subtext1);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.field-front--review .options li {
+  padding-top: 0.55em;
+  padding-bottom: 0.55em;
+}
+
+.field-front--review .optkey {
+  top: 0.55em;
+}
+
+.answer {
+  margin: 0 0 1.05em;
+  color: var(--ctp-green);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.expl {
+  margin-top: 1em;
+  padding-top: 1em;
+  color: var(--ctp-text);
+  border-top: 1px solid var(--ctp-surface0);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.expl h1,
+.expl h2,
+.expl h3,
+.expl h4,
+.expl h5,
+.expl h6 {
+  margin: 1.25em 0 0.45em;
+  color: var(--ctp-mauve);
+  font-size: 1.05em;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.expl h1:first-child,
+.expl h2:first-child,
+.expl h3:first-child {
+  margin-top: 0;
+}
+
+.expl p {
+  margin: 0.65em 0;
+}
+
+.expl ul,
+.expl ol {
+  margin: 0.6em 0 0.8em;
+  padding-left: 1.35em;
+}
+
+.expl li + li,
+li + li {
+  margin-top: 0.35em;
+}
+
+.expl blockquote {
+  margin: 0.9em 0;
+  padding-left: 0.9em;
+  color: var(--ctp-subtext1);
+  border-left: 3px solid var(--ctp-surface1);
+}
+
+.field-back > :first-child,
+.field-front > :first-child {
+  margin-top: 0;
+}
+
+.field-back > :last-child,
+.field-front > :last-child {
+  margin-bottom: 0;
+}
+
+b,
+strong {
+  color: var(--ctp-mauve);
+  font-weight: 700;
+}
+
+i,
+em {
+  color: var(--ctp-teal);
+}
+
+a {
+  color: var(--ctp-blue);
+  text-decoration-color: var(--ctp-surface1);
+  text-underline-offset: 0.18em;
+}
+
+code {
+  padding: 0.1em 0.3em;
+  color: var(--ctp-maroon);
+  background: var(--ctp-mantle);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+pre {
+  max-width: 100%;
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  overflow: auto;
+  color: var(--ctp-text);
+  background: var(--ctp-mantle);
+  border-radius: 6px;
+}
+
+pre code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+
+hr {
+  height: 1px;
+  margin: 20px 0;
+  background: var(--ctp-surface0);
+  border: 0;
+}
+
+ul,
+ol {
+  margin: 0.65em 0 0;
+  padding-left: 1.25em;
+}
+
+table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ctp-surface0);
+}
+
+th {
+  color: var(--ctp-subtext1);
+  font-weight: 650;
+}
+
+img {
+  display: block;
+  max-width: 100% !important;
+  max-height: 52vh !important;
+  width: auto;
+  height: auto;
+  margin: 18px auto 0;
+}
+
+.replay-button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.replay-button svg circle {
+  fill: var(--ctp-mantle);
+}
+
+.replay-button svg path {
+  stroke: var(--ctp-blue);
+  fill: var(--ctp-blue);
+}
+
+.mobile .anki-note {
+  width: 100%;
+  padding: 22px 16px;
+}
+
+
+@media (max-width: 520px) {
+  .anki-note {
+    width: 100%;
+    padding: 22px 16px;
+  }
+
+}
+
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>mcq-to-anki</strong> card preview
+    <span class="spacer"></span>
+    <button id="toggle" type="button">切換全暗 / 全亮</button>
+  </div>
+  <main class="demo">
+    <section class="demo-view card" data-side="light">
+      <div class="demo-label">Front · Latte</div>
+      <main class="anki-note anki-note--front">
+        <div class="field field-front"><div class="qid">114-001</div><div class="stem">Which statement is wrong about the prognostic factors for adult acute lymphoblastic leukemia (ALL)?</div><ul class="options"><li><span class="optkey">A.</span>Failure to achieve complete remission within 4 weeks is regarded as an unfavorable factor in most adult ALL studies.</li><li><span class="optkey">B.</span>Persistence of leukemic blasts between days 7 and 21 of induction was considered an unfavorable factor.</li><li><span class="optkey">C.</span>Early persistence of leukemic blasts in peripheral blood 7 days after starting induction reflects chemotherapy resistance.</li><li><span class="optkey">D.</span>MRD assessment by RQ-PCR for BCR::ABL1 in Ph-positive ALL is prognostic during and after therapy and after HSCT.</li><li><span class="optkey">E.</span>In E1910, adding blinatumomab to consolidation in adults in MRD-negative remission from BCP-ALL improved overall survival.</li></ul></div>
+      </main>
+    </section>
+    <section class="demo-view card nightMode" data-side="dark">
+      <div class="demo-label">Back · Mocha (night)</div>
+      <main class="anki-note anki-note--back">
+        <section class="field field-front field-front--review"><div class="qid">114-001</div><div class="stem">Which statement is wrong about the prognostic factors for adult acute lymphoblastic leukemia (ALL)?</div><ul class="options"><li><span class="optkey">A.</span>Failure to achieve complete remission within 4 weeks is regarded as an unfavorable factor in most adult ALL studies.</li><li><span class="optkey">B.</span>Persistence of leukemic blasts between days 7 and 21 of induction was considered an unfavorable factor.</li><li><span class="optkey">C.</span>Early persistence of leukemic blasts in peripheral blood 7 days after starting induction reflects chemotherapy resistance.</li><li><span class="optkey">D.</span>MRD assessment by RQ-PCR for BCR::ABL1 in Ph-positive ALL is prognostic during and after therapy and after HSCT.</li><li><span class="optkey">E.</span>In E1910, adding blinatumomab to consolidation in adults in MRD-negative remission from BCP-ALL improved overall survival.</li></ul></section>
+        <section id="answer" class="field field-back"><div class="answer">正解:A. Failure to achieve complete remission within 4 weeks is regarded as an unfavorable factor in most adult ALL studies.</div><div class="expl"><h2>重點</h2><p>題目問的是 <b>錯誤</b> 的敘述。MRD 監測已成為成人 ALL 的獨立預後指標。</p><h2>正解 (A)</h2><p><b>選項 A 看似正確</b>,但把「4 週」當絕對分界過度簡化,忽略不同 protocol 誘導期長度差異;MRD 時代形態學 CR 的時間點已不如 MRD 狀態重要。</p><h2>其他選項</h2><ul><li><b>B / C（正確）:</b> 誘導期持續存在白血病細胞提示化療阻力。</li><li><b>D（正確）:</b> Ph+ ALL 以 TKI 合併化療,3 個月達分子完全緩解者 RFS 可達 <i>71%</i>。</li><li><b>E（正確）:</b> E1910 3 年 OS 85% vs 68%(HR 0.41,P=0.002)。</li></ul><blockquote>MRD 監測是 ALL 治療反應評估的核心標準。</blockquote><p>參考:<a href="https://doi.org/10.1056/nejmoa2312948">Litzow et al. NEJM 2024</a></p></div></section>
+      </main>
+    </section>
+  </main>
+  <script>
+    // Cycle: split (front light / back dark) -> all dark -> all light -> split
+    const views = [...document.querySelectorAll('.demo-view')];
+    const modes = ['split', 'dark', 'light'];
+    let i = 0;
+    document.getElementById('toggle').addEventListener('click', () => {
+      i = (i + 1) % modes.length;
+      const m = modes[i];
+      views.forEach(v => {
+        const night = m === 'dark' || (m === 'split' && v.dataset.side === 'dark');
+        v.classList.toggle('nightMode', night);
+      });
+    });
+  </script>
+</body>
+</html>
