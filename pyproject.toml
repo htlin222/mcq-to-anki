@@ -1,0 +1,23 @@
+[project]
+name = "mcq-to-anki"
+version = "0.1.0"
+description = "Build styled Anki decks (.apkg) from multiple-choice question JSON"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Hsieh-Ting Lin" }]
+requires-python = ">=3.10"
+dependencies = ["genanki>=0.13"]
+keywords = ["anki", "apkg", "flashcards", "mcq", "genanki", "tiptap"]
+
+[project.scripts]
+mcq-to-anki = "mcq_to_anki.cli:main"
+
+[project.urls]
+Repository = "https://github.com/htlin222/mcq-to-anki"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcq_to_anki"]

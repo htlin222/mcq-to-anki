@@ -1,0 +1,33 @@
+[
+  {
+    "id": "114-001",
+    "stem": "Which of the following is the most common cause of iron deficiency anemia in adult men?",
+    "options": [
+      { "key": "A", "text": "Dietary insufficiency" },
+      { "key": "B", "text": "Gastrointestinal blood loss" },
+      { "key": "C", "text": "Hemolysis" },
+      { "key": "D", "text": "Chronic kidney disease" }
+    ],
+    "answer": "B",
+    "expl": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "In adult men and postmenopausal women, " },
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "GI blood loss" },
+            { "type": "text", "text": " is the most common cause and warrants endoscopic evaluation." }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "114-002",
+    "stem": "options_json (a JSON string) is accepted as an alternative to options; expl may also be a raw HTML string via expl_html.",
+    "options_json": "[{\"key\": \"A\", \"text\": \"Yes\"}, {\"key\": \"B\", \"text\": \"No\"}]",
+    "answer": "A",
+    "expl_html": "<p>Both input shapes match what a SQL export typically produces.</p>"
+  }
+]

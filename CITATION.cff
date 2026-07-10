@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "mcq-to-anki: Build styled Anki decks from multiple-choice question JSON"
+version: 0.1.0
+date-released: "2026-07-10"
+url: "https://github.com/htlin222/mcq-to-anki"
+repository-code: "https://github.com/htlin222/mcq-to-anki"
+license: MIT
+authors:
+  - family-names: "Lin"
+    given-names: "Hsieh-Ting"
+    orcid: "https://orcid.org/0009-0002-3974-4528"
+keywords:
+  - anki
+  - flashcards
+  - spaced-repetition
+  - mcq
+  - genanki
+  - tiptap
+abstract: >-
+  Command-line tool and library that converts multiple-choice question banks
+  (JSON, with optional TipTap-JSON explanations and bundled images) into
+  styled Anki .apkg decks.
